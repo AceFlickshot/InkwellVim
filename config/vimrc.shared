@@ -1,0 +1,68 @@
+" Shared vim settings — sourced by both writing and coding configs
+
+set nocompatible
+set encoding=utf-8
+set hidden
+set backspace=indent,eol,start
+set wildmenu
+set wildmode=longest,list,full
+set incsearch hlsearch
+set ignorecase smartcase
+set ttimeoutlen=10
+set updatetime=300
+set scrolloff=8 sidescrolloff=8
+set noshowmode
+set laststatus=2
+set shortmess+=IFsWc
+set fillchars=vert:\ ,fold:\ ,eob:\
+set cursorline
+set nocursorcolumn
+set splitbelow splitright
+set confirm
+set noswapfile
+set undofile
+set undodir=~/.vim/undo
+
+" Undo directory
+if !isdirectory(expand('~/.vim/undo'))
+  call mkdir(expand('~/.vim/undo'), 'p')
+endif
+
+" Better splits navigation
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Quick save
+nnoremap <leader>w :w<CR>
+
+" Clear search highlight
+nnoremap <silent> <Esc> :noh<CR><Esc>
+
+" Y yanks to end of line (consistent with D, C)
+nnoremap Y y$
+
+" Keep visual selection after indent
+vnoremap < <gv
+vnoremap > >gv
+
+" Move lines up/down
+nnoremap <silent> <A-j> :m .+1<CR>==
+nnoremap <silent> <A-k> :m .-2<CR>==
+vnoremap <silent> <A-j> :m '>+1<CR>gv=gv
+vnoremap <silent> <A-k> :m '<-2<CR>gv=gv
+
+" Mouse
+set mouse=a
+
+" Cursor shape — works in tmux and bare terminal
+if exists('$TMUX')
+  let &t_SI = "\ePtmux;\e\e[5 q\e\\"
+  let &t_SR = "\ePtmux;\e\e[3 q\e\\"
+  let &t_EI = "\ePtmux;\e\e[2 q\e\\"
+else
+  let &t_SI = "\e[5 q"
+  let &t_SR = "\e[3 q"
+  let &t_EI = "\e[2 q"
+endif

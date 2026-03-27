@@ -1,0 +1,30 @@
+#!/bin/zsh
+# cvim — coding mode vim (with optional tmux session + terminal pane)
+
+VIMRC="$HOME/.vimrc.code"
+SESSION="coding"
+
+# If already inside tmux, just open vim
+if [ -n "$TMUX" ]; then
+    vim -u "$VIMRC" "$@"
+    exit 0
+fi
+
+# If tmux is not installed, just open vim
+if ! command -v tmux &>/dev/null; then
+    vim -u "$VIMRC" "$@"
+    exit 0
+fi
+
+# If the session exists, attach to it
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+    tmux attach-session -t "$SESSION"
+    exit 0
+fi
+
+# Create new coding session: vim on top, shell on bottom
+tmux new-session -d -s "$SESSION" -x "$(tput cols)" -y "$(tput lines)"
+tmux send-keys -t "$SESSION" "vim -u $VIMRC ${@:q}" Enter
+tmux split-window -v -t "$SESSION" -p 20 -c "#{pane_current_path}"
+tmux select-pane -t "$SESSION":1.1
+tmux attach-session -t "$SESSION"

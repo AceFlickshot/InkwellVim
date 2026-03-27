@@ -1,0 +1,110 @@
+" Coding mode — inkcode
+source ~/.vimrc.shared
+set packpath=/usr/share/vim/vim91
+
+call plug#begin('~/.vim/plugged-code')
+Plug 'itchyny/lightline.vim'
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+Plug 'junegunn/fzf.vim'
+Plug 'preservim/nerdtree'
+Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-surround'
+Plug 'airblade/vim-gitgutter'
+Plug 'tpope/vim-repeat'
+Plug 'machakann/vim-highlightedyank'
+
+" Enhanced syntax
+Plug 'vim-python/python-syntax'
+Plug 'uiiaoo/java-syntax.vim'
+Plug 'lifepillar/pgsql.vim'
+call plug#end()
+
+" Python syntax — max highlighting
+let g:python_highlight_all = 1
+
+" SQL — use postgres flavor by default (richest highlighting)
+let g:sql_type_default = 'pgsql'
+
+" Appearance
+set background=dark
+silent! colorscheme inkcode
+
+set number
+set relativenumber
+set signcolumn=yes
+set nowrap
+set nospell
+set showmatch
+set matchtime=2
+
+" Indentation
+set tabstop=4 shiftwidth=4 expandtab
+set autoindent smartindent
+set smarttab
+
+" Code folding
+set foldmethod=indent
+set foldlevelstart=99
+set nofoldenable
+
+" Lightline — code focused
+function! GitBranch()
+  let l:b = systemlist('git -C ' . shellescape(expand('%:p:h')) . ' branch --show-current 2>/dev/null')
+  return empty(l:b) ? '' : l:b[0]
+endfunction
+
+let g:lightline = {'colorscheme': 'inkcode', 'active': {'left': [['mode'], ['gitbranch', 'filename', 'modified']], 'right': [['lineinfo'], ['filetype']]}, 'inactive': {'left': [['filename']], 'right': []}, 'component_function': {'gitbranch': 'GitBranch'}, 'separator': {'left': '', 'right': ''}, 'subseparator': {'left': ' ', 'right': ' '}, 'mode_map': {'n': 'N', 'i': 'I', 'v': 'V', 'V': 'V', "\<C-v>": 'V', 'R': 'R', 'c': ':', 't': 'T'}}
+
+" NERDTree
+let g:NERDTreeShowHidden = 1
+let g:NERDTreeMinimalUI = 1
+let g:NERDTreeWinSize = 28
+let g:NERDTreeStatusline = ''
+let g:NERDTreeIgnore = ['\.pyc$', '__pycache__', '\.git$', 'node_modules', '\.DS_Store']
+nnoremap <silent> <leader>n :NERDTreeToggle<CR>
+nnoremap <silent> <leader>N :NERDTreeFind<CR>
+
+" Auto-close NERDTree if it's the last window
+autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
+
+" FZF
+let g:fzf_layout = { 'down': '~30%' }
+let g:fzf_preview_window = ['right:50%:hidden', 'ctrl-/']
+nnoremap <silent> <leader>p :Files<CR>
+nnoremap <silent> <leader>b :Buffers<CR>
+nnoremap <silent> <leader>/ :Rg<CR>
+nnoremap <silent> <leader>h :History<CR>
+nnoremap <silent> <leader>l :BLines<CR>
+
+" GitGutter
+let g:gitgutter_sign_added = '+'
+let g:gitgutter_sign_modified = '~'
+let g:gitgutter_sign_removed = '_'
+let g:gitgutter_sign_modified_removed = '~'
+let g:gitgutter_map_keys = 0
+nnoremap <silent> ]g :GitGutterNextHunk<CR>
+nnoremap <silent> [g :GitGutterPrevHunk<CR>
+nnoremap <silent> <leader>gp :GitGutterPreviewHunk<CR>
+nnoremap <silent> <leader>gs :GitGutterStageHunk<CR>
+nnoremap <silent> <leader>gu :GitGutterUndoHunk<CR>
+
+" Commentary
+nmap <leader>; gcc
+vmap <leader>; gc
+
+" Highlighted yank
+let g:highlightedyank_highlight_duration = 200
+hi HighlightedyankRegion ctermfg=233 ctermbg=117
+
+" Quick terminal
+nnoremap <silent> <leader>t :botright terminal ++rows=12<CR>
+
+" Auto-strip trailing whitespace on save
+autocmd BufWritePre * if &filetype !~# 'markdown\|text' | %s/\s\+$//e | endif
+
+" Return to last edit position
+autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
+
+" Highlight trailing whitespace in code
+hi TrailingWhitespace ctermbg=236
+match TrailingWhitespace /\s\+$/

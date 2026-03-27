@@ -1,0 +1,39 @@
+" Writing mode — inkwell
+source ~/.vimrc.shared
+set packpath+=~/.vim
+packadd inkwell
+
+call plug#begin('~/.vim/plugged')
+Plug 'reedes/vim-pencil'
+Plug 'reedes/vim-textobj-sentence'
+Plug 'kana/vim-textobj-user'
+Plug 'itchyny/lightline.vim'
+call plug#end()
+
+function! Prose()
+  call pencil#init({'wrap': 'soft'})
+  call textobj#sentence#init()
+endfunction
+
+augroup prose_init
+  autocmd!
+  autocmd FileType markdown,text,tex call Prose()
+augroup END
+
+" Writing appearance
+set background=dark
+silent! colorscheme inkwell
+set nonumber
+set signcolumn=no
+set wrap linebreak
+set breakat=\ \	.!?,
+set spell spelllang=en_us
+
+" Navigation by visual line
+nnoremap j gj
+nnoremap k gk
+nnoremap 0 g0
+nnoremap $ g$
+
+" Lightline
+let g:lightline = {'colorscheme': 'inkwell', 'active': {'left': [['mode'], ['filename', 'modified']], 'right': [['wordcount'], ['percent']]}, 'inactive': {'left': [['filename']], 'right': []}, 'component_function': {'wordcount': 'inkwell#wordcount'}, 'separator': {'left': '', 'right': ''}, 'subseparator': {'left': ' ', 'right': ' '}, 'mode_map': {'n': 'N', 'i': 'I', 'v': 'V', 'V': 'V', "\<C-v>": 'V', 'R': 'R', 'c': ':', 't': 'T'}}
